@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLaundryStore } from '@/store/useLaundryStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 import {
   Shirt, Droplets, Wind, ShoppingBasket, Trash2,
   CheckCircle2, Clock, Truck, Star, ArrowRight, Sparkles, X, ShieldCheck
@@ -27,11 +27,20 @@ const steps = [
 ];
 
 // Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+const fadeInUp: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 20,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: "easeOut" as const,
+    },
+  },
 };
-
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
