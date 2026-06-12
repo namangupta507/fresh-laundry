@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 
 // Initialize Stripe with your secret key
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: '2026-05-27.dahlia', // Use the latest API version compatible with your setup
+    apiVersion: '2026-05-27.dahlia',// Use the latest API version compatible with your setup
 });
 
 export async function POST(request: Request) {

@@ -7,7 +7,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import {
   Shirt, Droplets, Wind, ShoppingBasket, Trash2,
-  CheckCircle2, Clock, Truck, Star, ArrowRight, Sparkles, X, ShieldCheck, Zap, Menu
+  CheckCircle2, Clock, Truck, Star, ArrowRight, Sparkles, X, ShieldCheck, Zap, Menu,
+  Check, AlertCircle // <-- Add these two
 } from 'lucide-react';
 
 const services = [
@@ -44,6 +45,13 @@ export default function LaundryHome() {
   const [isMenuOpen, setIsMenuOpen] = useState(false); // Mobile Menu State
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const handleAddToCart = (service: any) => {
     addToCart(service);
     setIsCartOpen(true);
@@ -68,7 +76,37 @@ export default function LaundryHome() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 selection:bg-blue-200 overflow-hidden">
-
+      {/* --- ADD TOAST UI BLOCK HERE --- */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -50, scale: 0.9, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, scale: 1, x: "-50%" }}
+            exit={{ opacity: 0, y: -20, scale: 0.9, x: "-50%" }}
+            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            className={`fixed top-8 left-1/2 z-[100] flex items-center gap-3 px-5 py-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-md border w-[calc(100%-2rem)] sm:w-auto sm:min-w-[380px] justify-between ${toast.type === 'error'
+              ? 'bg-red-50/95 border-red-200 text-red-900'
+              : 'bg-green-50/95 border-green-200 text-green-900'
+              }`}
+          >
+            <div className="flex items-center gap-3">
+              {toast.type === 'error' ? (
+                <AlertCircle size={20} className="text-red-600 flex-shrink-0" />
+              ) : (
+                <Check size={20} className="text-green-600 flex-shrink-0" />
+              )}
+              <p className="text-sm font-bold tracking-tight">{toast.message}</p>
+            </div>
+            <button
+              onClick={() => setToast(null)}
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-black/5 transition-colors"
+            >
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* -------------------------------- */}
       {/* Slide-over Cart */}
       <AnimatePresence>
         {isCartOpen && (
@@ -180,7 +218,10 @@ export default function LaundryHome() {
                 <span onClick={() => router.push('/dashboard')} className="text-sm font-medium text-slate-600 cursor-pointer hover:text-blue-600 transition">
                   Hi, <span className="font-bold text-slate-900">{user?.name.split(' ')[0]}</span>
                 </span>
-                <button onClick={logout} className="text-sm text-slate-400 hover:text-red-500 transition">Log out</button>
+                <button onClick={() => {
+                  logout();
+                  showToast("Successfully logged out.", "success");
+                }} className="text-sm text-slate-400 hover:text-red-500 transition">Log out</button>
               </div>
             ) : (
               <button onClick={() => router.push('/login')} className="hidden sm:block bg-slate-900 text-white px-5 sm:px-6 py-2.5 rounded-full text-sm font-bold hover:bg-blue-600 hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300">
@@ -215,7 +256,14 @@ export default function LaundryHome() {
                     <p onClick={() => router.push('/dashboard')} className="font-semibold text-slate-800 cursor-pointer">
                       Dashboard: <span className="text-blue-600">{user?.name}</span>
                     </p>
-                    <button onClick={logout} className="w-full text-center py-3 bg-slate-100 text-red-600 font-bold rounded-xl text-sm">
+                    <button
+                      onClick={() => {
+                        logout();
+                        setIsMenuOpen(false); // Close the mobile menu
+                        showToast("Successfully logged out.", "success");
+                      }}
+                      className="w-full text-center py-3 bg-slate-100 text-red-600 font-bold rounded-xl text-sm"
+                    >
                       Log Out
                     </button>
                   </div>
